@@ -206,6 +206,11 @@
               }
             }
           },
+          "risk_response": {
+            "description": "The outcome of the device risk evaluation requested with `Risk.TelemetryId`. Can be: `allow`, `block`, `unavailable` (the risk engine could not be reached in time) or `error` (the risk engine returned an error). Whether a `block` is enforced depends on the service configuration: in log only mode it is recorded and the verification proceeds; when enforced, no verification is created and create returns a 403. Omitted when no evaluation was attempted, either because `Risk.TelemetryId` was not provided or because the account is not enabled for device risk evaluation.",
+            "nullable": true,
+            "type": "string"
+          },
           "send_code_attempts": {
             "description": "An array of verification attempt objects containing the channel attempted and the channel-specific transaction SID.",
             "items": {},
@@ -1006,6 +1011,13 @@
                   "RateLimits": {
                     "description": "The custom key-value pairs of Programmable Rate Limits. Keys correspond to `unique_name` fields defined when [creating your Rate Limit](https://www.twilio.com/docs/verify/api/service-rate-limits). Associated value pairs represent values in the request that you are rate limiting on. You may include multiple Rate Limit values in each request."
                   },
+                  "Risk.TelemetryId": {
+                    "description": "The device telemetry identifier produced by the Twilio device fingerprinting SDK for the session requesting the verification. When provided, Verify requests a device risk evaluation before sending the verification and returns its outcome in `risk_response`. Each value can be evaluated only once, so a new one is required for every request, including resends; a reused value is blocked. **This value should not contain PII.**",
+                    "maxLength": 64,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+                    "type": "string"
+                  },
                   "RiskCheck": {
                     "$ref": "#/components/schemas/verification_enum_risk_check"
                   },
@@ -1094,6 +1106,68 @@
                 }
               },
               "Twilio-Reached-Rate-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "description": "Twilio-specific error code",
+                      "format": "int32",
+                      "type": "integer"
+                    },
+                    "message": {
+                      "description": "Error message",
+                      "type": "string"
+                    },
+                    "more_info": {
+                      "description": "Link to Error Code References",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "HTTP response status code",
+                      "format": "int32",
+                      "type": "integer"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Forbidden",
+            "headers": {
+              "Access-Control-Allow-Credentials": {
+                "description": "Indicates whether the browser should include credentials",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "description": "Specify the headers allowed when accessing the resource",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "description": "Specify the HTTP methods allowed when accessing the resource",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "description": "Specify the origin(s) allowed to access the resource",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Expose-Headers": {
+                "description": "Headers exposed to the client",
                 "schema": {
                   "type": "string"
                 }
